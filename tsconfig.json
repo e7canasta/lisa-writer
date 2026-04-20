@@ -1,0 +1,51 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "declaration": true,
+    "declarationMap": true,
+    "baseUrl": ".",
+    "paths": {
+      "@eigenpal/docx-js-editor": ["./packages/react/src/index.ts"],
+      "@eigenpal/docx-core": ["./packages/core/src/core.ts"],
+      "@eigenpal/docx-core/headless": ["./packages/core/src/headless.ts"],
+      "@eigenpal/docx-core/core-plugins": ["./packages/core/src/core-plugins/index.ts"],
+      "@eigenpal/docx-core/mcp": ["./packages/core/src/mcp/index.ts"],
+      "@eigenpal/docx-core/*": ["./packages/core/src/*"],
+      "@eigenpal/docx-js-editor/plugin-api": ["./packages/react/src/plugin-api/index.ts"],
+      "@eigenpal/docx-js-editor/plugin-api/*": ["./packages/react/src/plugin-api/*"],
+      "@eigenpal/docx-editor-agents": ["./packages/agent-use/src/index.ts"],
+      "@eigenpal/docx-editor-agents/*": ["./packages/agent-use/src/*"],
+      "@lisa-writer/contract-extensions": ["./packages/contract-extensions/src/index.ts"],
+      "@lisa-writer/contract-extensions/*": ["./packages/contract-extensions/src/*"],
+      "@lisa-writer/provenance-engine": ["./packages/provenance-engine/src/index.ts"],
+      "@lisa-writer/provenance-engine/*": ["./packages/provenance-engine/src/*"],
+      "@lisa-writer/knowledge-adapter": ["./packages/knowledge-adapter/src/index.ts"],
+      "@lisa-writer/knowledge-adapter/*": ["./packages/knowledge-adapter/src/*"],
+      "@lisa-writer/playbook-engine": ["./packages/playbook-engine/src/index.ts"],
+      "@lisa-writer/playbook-engine/*": ["./packages/playbook-engine/src/*"],
+      "@lisa-writer/contract-editor-react": ["./packages/contract-editor-react/src/index.ts"],
+      "@lisa-writer/contract-editor-react/*": ["./packages/contract-editor-react/src/*"]
+    }
+  },
+  "include": [
+    "packages/*/src"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
+}

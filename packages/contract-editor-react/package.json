@@ -1,0 +1,36 @@
+{
+  "name": "@lisa-writer/contract-editor-react",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./MANIFEST.json": "./MANIFEST.json"
+  },
+  "files": [
+    "dist",
+    "MANIFEST.json"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "@eigenpal/docx-js-editor": "workspace:*",
+    "@lisa-writer/contract-extensions": "workspace:*",
+    "@lisa-writer/knowledge-adapter": "workspace:*",
+    "@lisa-writer/playbook-engine": "workspace:*",
+    "@lisa-writer/provenance-engine": "workspace:*",
+    "prosemirror-view": "^1.32.7"
+  }
+}

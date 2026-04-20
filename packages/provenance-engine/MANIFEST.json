@@ -1,0 +1,22 @@
+{
+  "name": "@lisa-writer/provenance-engine",
+  "stableExports": [
+    "ProvenanceStore",
+    "JustificationManager",
+    "CustomXmlPartBridge",
+    "DriftDetector",
+    "CONTRACT_GRAPH_PART_PATH",
+    "hashText"
+  ],
+  "stableTypes": [
+    "Actor",
+    "ProvenanceEvent",
+    "ClauseProvenance",
+    "ProvenanceSnapshot",
+    "PendingJustification"
+  ],
+  "subscribables": [
+    "ProvenanceStore",
+    "JustificationManager"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@lisa-writer/playbook-engine",
+  "stableExports": [
+    "DEFAULT_PILOT_RULES",
+    "RuleEngine",
+    "PlaybookEvaluator",
+    "PlaybookWorkerBridge",
+    "ConflictDetector"
+  ],
+  "stableTypes": [
+    "ClauseSnapshot",
+    "ContractContext",
+    "Evaluation",
+    "Conflict"
+  ],
+  "subscribables": [
+    "PlaybookEvaluator"
+  ]
+}

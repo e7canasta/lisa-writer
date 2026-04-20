@@ -1,0 +1,9 @@
+{
+  "name": "@lisa-writer/contract-editor-react",
+  "stableExports": [
+    "ContractEditorShell"
+  ],
+  "stableTypes": [
+    "ContractEditorShellProps"
+  ]
+}

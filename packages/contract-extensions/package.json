@@ -1,0 +1,29 @@
+{
+  "name": "@lisa-writer/contract-extensions",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./MANIFEST.json": "./MANIFEST.json"
+  },
+  "files": [
+    "dist",
+    "MANIFEST.json"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@eigenpal/docx-core": "workspace:*",
+    "prosemirror-model": "^1.19.4",
+    "prosemirror-state": "^1.4.3"
+  }
+}

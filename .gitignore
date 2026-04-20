@@ -2,3 +2,8 @@
 references/
 .obsidian/
 obsidian/
+node_modules/
+dist/
+.turbo/
+.cache/
+coverage/

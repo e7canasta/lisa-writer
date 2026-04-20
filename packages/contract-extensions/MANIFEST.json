@@ -1,0 +1,30 @@
+{
+  "name": "@lisa-writer/contract-extensions",
+  "stableExports": [
+    "createStarterContractKit",
+    "ArticleExtension",
+    "ClauseExtension",
+    "ProvenanceMark",
+    "BindingMark",
+    "ConstraintRefMark",
+    "ContractDocExtension",
+    "ContractIdAssignmentExtension",
+    "collectClauseNodes",
+    "findClauseNodeById",
+    "getClauseText",
+    "normalizeContractNodeAttrs"
+  ],
+  "stableTypes": [
+    "ArticleNodeAttrs",
+    "ClauseNodeAttrs",
+    "ProvenanceSummary",
+    "ContractNodeLocation"
+  ],
+  "pmPluginKeys": [
+    "contractIdAssignment"
+  ],
+  "sdtTagNamespace": [
+    "article",
+    "clause"
+  ]
+}

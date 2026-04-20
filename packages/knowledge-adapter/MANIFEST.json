@@ -1,0 +1,15 @@
+{
+  "name": "@lisa-writer/knowledge-adapter",
+  "stableExports": [
+    "MockKnowledgeAdapter",
+    "RestKnowledgeAdapter"
+  ],
+  "stableTypes": [
+    "IKnowledgeAdapter",
+    "DraftingContext",
+    "ClauseLibraryEntry",
+    "PlaybookRule",
+    "ContractSnapshot",
+    "TemplateDescriptor"
+  ]
+}
