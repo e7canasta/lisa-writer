@@ -1,0 +1,259 @@
+:root {
+  color: #122033;
+  background:
+    radial-gradient(circle at top left, rgba(172, 208, 255, 0.45), transparent 28%),
+    radial-gradient(circle at top right, rgba(206, 234, 210, 0.5), transparent 24%),
+    linear-gradient(180deg, #edf3f2 0%, #f8f4eb 100%);
+  font-family: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  line-height: 1.4;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+a {
+  color: #114e60;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  gap: 16px;
+}
+
+.app-header {
+  display: grid;
+  grid-template-columns: minmax(320px, 1.6fr) minmax(280px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.app-header__intro,
+.app-header__controls,
+.meta-strip,
+.side-card,
+.editor-stage {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(18, 32, 51, 0.1);
+  box-shadow: 0 18px 45px rgba(15, 29, 43, 0.08);
+}
+
+.app-header__intro,
+.app-header__controls,
+.side-card {
+  border-radius: 22px;
+  padding: 22px;
+}
+
+.app-header__intro h1 {
+  margin: 4px 0 10px;
+  font-family: 'IBM Plex Serif', Georgia, serif;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 0.98;
+}
+
+.app-header__intro p,
+.meta-strip span,
+.side-card p,
+.side-card li,
+.meta-strip__status {
+  color: #4b5966;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.75rem;
+  color: #114e60;
+  font-weight: 700;
+}
+
+.case-tabs,
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.app-header__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.case-tab,
+.primary-button,
+.secondary-button,
+.ghost-button {
+  border-radius: 999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.case-tab {
+  padding: 10px 16px;
+  background: #e6eef1;
+  color: #234;
+  border-color: rgba(17, 78, 96, 0.08);
+}
+
+.case-tab--active {
+  background: #114e60;
+  color: #fff;
+}
+
+.primary-button,
+.secondary-button,
+.ghost-button {
+  padding: 10px 16px;
+  font-weight: 600;
+}
+
+.primary-button {
+  background: #122033;
+  color: #fff;
+}
+
+.secondary-button {
+  background: #fff;
+  color: #19324d;
+  border-color: rgba(18, 32, 51, 0.14);
+}
+
+.ghost-button {
+  background: #f4ede1;
+  color: #6a4a17;
+  border-color: rgba(106, 74, 23, 0.12);
+}
+
+.case-tab:hover,
+.primary-button:hover,
+.secondary-button:hover,
+.ghost-button:hover {
+  transform: translateY(-1px);
+}
+
+.meta-strip {
+  border-radius: 18px;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+}
+
+.meta-strip strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.meta-strip__status {
+  font-size: 0.95rem;
+  max-width: 48ch;
+  text-align: right;
+}
+
+.workspace {
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.side-card h2 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.side-card ul,
+.side-card ol {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.side-card li + li {
+  margin-top: 10px;
+}
+
+.link-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.editor-stage {
+  border-radius: 28px;
+  overflow: hidden;
+  min-height: 0;
+  height: calc(100vh - 220px);
+}
+
+.empty-stage {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #4b5966;
+  font-size: 1.05rem;
+}
+
+@media (max-width: 1080px) {
+  .app-shell {
+    padding: 16px;
+  }
+
+  .app-header,
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-stage {
+    height: 78vh;
+  }
+
+  .meta-strip {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .meta-strip__status {
+    text-align: left;
+  }
+}

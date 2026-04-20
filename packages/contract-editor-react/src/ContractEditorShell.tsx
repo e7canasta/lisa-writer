@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { DocxEditor, type DocxEditorProps, type DocxEditorRef } from '@eigenpal/docx-js-editor';
 import { PluginHost } from '@eigenpal/docx-js-editor/plugin-api';
 import type {
@@ -24,6 +33,7 @@ import {
 } from '@lisa-writer/playbook-engine';
 import {
   CustomXmlPartBridge,
+  DriftDetector,
   ProvenanceStore,
   type Actor,
   hashText,
@@ -39,12 +49,20 @@ const SYSTEM_ACTOR: Actor = {
   name: 'Contract Editor Shell',
 };
 
+const EXTERNAL_IMPORT_ACTOR: Actor = {
+  id: 'contract-editor-shell.external-import',
+  kind: 'system',
+  name: 'External DOCX Reimport',
+};
+
 export interface ContractEditorShellProps
   extends Omit<DocxEditorProps, 'extensions' | 'beforeSave' | 'onChange' | 'renderTitleBarRight'> {
   draftingContext: ContractContext;
   knowledgeAdapter?: IKnowledgeAdapter;
   onContractChange?: (document: Document) => void;
 }
+
+export type ContractEditorShellRef = DocxEditorRef;
 
 interface ClauseRecord extends ClauseSnapshot {
   origin: string;
@@ -111,10 +129,13 @@ function collectClausesFromBlocks(blocks: BlockContent[]): ClauseRecord[] {
 
         clauses.push({
           clauseId,
-          clauseType: typeof metadata.clauseType === 'string' ? metadata.clauseType : null,
+          clauseType:
+            typeof metadata.clauseType === 'string'
+              ? metadata.clauseType
+              : block.properties.alias ?? null,
           text: getBlockText(block.content),
           hasJustification: false,
-          origin: provenanceSummary?.origin ?? 'human',
+          origin: provenanceSummary?.origin ?? 'unknown',
         });
       }
 
@@ -137,7 +158,14 @@ function syncProvenanceFromDocument(document: Document, store: ProvenanceStore):
         clauseId: clause.clauseId,
         at: new Date().toISOString(),
         actor: SYSTEM_ACTOR,
-        origin: clause.origin as 'human' | 'template' | 'clause_library' | 'ai' | 'external' | 'unknown',
+        origin:
+          (projection.origin !== 'unknown' ? projection.origin : clause.origin) as
+            | 'human'
+            | 'template'
+            | 'clause_library'
+            | 'ai'
+            | 'external'
+            | 'unknown',
         contentHash: currentHash,
       });
       continue;
@@ -157,15 +185,20 @@ function syncProvenanceFromDocument(document: Document, store: ProvenanceStore):
   }
 }
 
-export function ContractEditorShell({
-  draftingContext,
-  knowledgeAdapter: providedAdapter,
-  document: initialDocument,
-  onContractChange,
-  ...editorProps
-}: ContractEditorShellProps) {
+export const ContractEditorShell = forwardRef<ContractEditorShellRef, ContractEditorShellProps>(
+function ContractEditorShell(
+  {
+    draftingContext,
+    knowledgeAdapter: providedAdapter,
+    document: initialDocument,
+    onContractChange,
+    ...editorProps
+  }: ContractEditorShellProps,
+  ref
+) {
   const editorRef = useRef<DocxEditorRef>(null);
   const bridge = useMemo(() => new CustomXmlPartBridge(), []);
+  const driftDetector = useMemo(() => new DriftDetector(), []);
   const extensions = useMemo(() => createStarterContractKit(), []);
   const provenanceStore = useMemo(() => new ProvenanceStore(), []);
   const knowledgeAdapter = useMemo(() => providedAdapter ?? new MockKnowledgeAdapter(), [providedAdapter]);
@@ -189,10 +222,52 @@ export function ContractEditorShell({
   const [parentContract, setParentContract] = useState<ContractContext['parentContract']>(null);
   const [conflicts, setConflicts] = useState<Conflict[]>([]);
 
+  useImperativeHandle(
+    ref,
+    () => ({
+      getAgent: () => editorRef.current?.getAgent() ?? null,
+      getDocument: () => editorRef.current?.getDocument() ?? currentDocument,
+      getEditorRef: () => editorRef.current?.getEditorRef() ?? null,
+      save: async (options) => editorRef.current?.save(options) ?? null,
+      setZoom: (zoom) => editorRef.current?.setZoom(zoom),
+      getZoom: () => editorRef.current?.getZoom() ?? 1,
+      focus: () => editorRef.current?.focus(),
+      getCurrentPage: () => editorRef.current?.getCurrentPage() ?? 1,
+      getTotalPages: () => editorRef.current?.getTotalPages() ?? 0,
+      scrollToPage: (pageNumber) => editorRef.current?.scrollToPage(pageNumber),
+      openPrintPreview: () => editorRef.current?.openPrintPreview(),
+      print: () => editorRef.current?.print(),
+      loadDocument: (document) => {
+        setCurrentDocument(document);
+        editorRef.current?.loadDocument(document);
+      },
+      loadDocumentBuffer: async (buffer) => {
+        await editorRef.current?.loadDocumentBuffer(buffer);
+        setCurrentDocument(editorRef.current?.getDocument() ?? null);
+      },
+    }),
+    [currentDocument]
+  );
+
   useEffect(() => {
-    if (!initialDocument) return;
-    provenanceStore.replaceLog(bridge.readLogFromDocument(initialDocument));
-  }, [bridge, initialDocument, provenanceStore]);
+    setCurrentDocument(initialDocument ?? null);
+
+    if (!initialDocument) {
+      provenanceStore.replaceLog([]);
+      return;
+    }
+
+    const importedLog = bridge.readLogFromDocument(initialDocument);
+    provenanceStore.replaceLog(importedLog);
+
+    if (importedLog.length > 0) {
+      driftDetector.scanClauses(
+        collectClausesFromBlocks(initialDocument.package.document.content),
+        provenanceStore,
+        EXTERNAL_IMPORT_ACTOR
+      );
+    }
+  }, [bridge, driftDetector, initialDocument, provenanceStore]);
 
   useEffect(() => {
     let cancelled = false;
@@ -325,7 +400,7 @@ export function ContractEditorShell({
   );
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: '#f4f1e8' }}>
+    <div style={{ display: 'flex', minHeight: '100%', height: '100%', background: '#f4f1e8' }}>
       <ClauseLibraryDrawer
         open={libraryOpen}
         search={librarySearch}
@@ -361,4 +436,4 @@ export function ContractEditorShell({
       </div>
     </div>
   );
-}
+});

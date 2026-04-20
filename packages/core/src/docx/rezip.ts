@@ -120,6 +120,40 @@ async function serializeCustomXmlPartsToZip(
   }
 }
 
+async function ensureCustomXmlRelationships(
+  doc: Document,
+  zip: JSZip,
+  compressionLevel: number
+): Promise<void> {
+  const customXmlParts = doc.package.customXmlParts;
+  if (!customXmlParts || customXmlParts.size === 0) return;
+
+  const relsPath = 'word/_rels/document.xml.rels';
+  let relsXml = await readRelsOrStub(zip, relsPath);
+  let changed = false;
+
+  for (const path of customXmlParts.keys()) {
+    const normalizedTarget = path.startsWith('customXml/') ? `../${path}` : path;
+    if (relsXml.includes(`Target="${normalizedTarget}"`)) {
+      continue;
+    }
+
+    const newRId = `rId${findMaxRId(relsXml) + 1}`;
+    relsXml = relsXml.replace(
+      '</Relationships>',
+      `<Relationship Id="${newRId}" Type="${RELATIONSHIP_TYPES.customXml}" Target="${normalizedTarget}"/></Relationships>`
+    );
+    changed = true;
+  }
+
+  if (changed) {
+    zip.file(relsPath, relsXml, {
+      compression: 'DEFLATE',
+      compressionOptions: { level: compressionLevel },
+    });
+  }
+}
+
 // ============================================================================
 // NEW IMAGE HANDLING
 // ============================================================================
@@ -500,6 +534,7 @@ export async function repackDocx(doc: Document, options: RepackOptions = {}): Pr
   // Serialize comments
   await serializeCommentsToZip(exportDocument, newZip, compressionLevel);
   await serializeCustomXmlPartsToZip(exportDocument, newZip, compressionLevel);
+  await ensureCustomXmlRelationships(exportDocument, newZip, compressionLevel);
 
   // Optionally update modification date in docProps/core.xml
   if (updateModifiedDate) {
@@ -584,6 +619,7 @@ export async function repackDocxFromRaw(
   // Serialize comments
   await serializeCommentsToZip(exportDocument, newZip, compressionLevel);
   await serializeCustomXmlPartsToZip(exportDocument, newZip, compressionLevel);
+  await ensureCustomXmlRelationships(exportDocument, newZip, compressionLevel);
 
   // Optionally update core properties
   if (updateModifiedDate && rawContent.corePropsXml) {

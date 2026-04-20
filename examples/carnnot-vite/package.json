@@ -1,0 +1,28 @@
+{
+  "name": "@lisa-writer/carnnot-vite-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "generate:cases": "bun run ./scripts/generate-cases.ts",
+    "inspect:cases": "bun run ./scripts/inspect-cases.ts"
+  },
+  "dependencies": {
+    "@eigenpal/docx-js-editor": "workspace:*",
+    "@lisa-writer/contract-editor-react": "workspace:*",
+    "@lisa-writer/knowledge-adapter": "workspace:*",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.6.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.1.2",
+    "jszip": "^3.10.1",
+    "typescript": "^5.3.3",
+    "vite": "^7.3.1"
+  }
+}
